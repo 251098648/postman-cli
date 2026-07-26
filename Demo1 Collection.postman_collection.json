@@ -1,0 +1,321 @@
+{
+  "info": {
+    "_postman_id": "80f0f0ab-a1ba-4299-a8f9-868dae87347e",
+    "name": "New Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "27336687"
+  },
+  "item": [
+    {
+      "name": "logon test",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const jsonData = pm.response.json();\r",
+              "const isSuccess = pm.iterationData.get(\"is_success\");\r",
+              "\r",
+              "if(isSuccess === \"true\"){\r",
+              "    // 正向用例：预期登录成功200\r",
+              "    pm.test(\"登录成功 状态码200\", ()=>{\r",
+              "        pm.response.to.have.status(200);\r",
+              "    });\r",
+              "    pm.environment.set(\"accessToken\", jsonData.accessToken);\r",
+              "    console.log(\"✅正常登录，已保存token\");\r",
+              "}else{\r",
+              "    // 反向用例：预期400失败\r",
+              "    pm.test(\"账号密码错误，返回400\", ()=>{\r",
+              "        pm.response.to.have.status(400);\r",
+              "    });\r",
+              "    pm.environment.unset(\"accessToken\");\r",
+              "    console.log(\"❌登录失败，清理token\");\r",
+              "    // 关键：终止本轮迭代，不再执行本迭代剩下所有请求\r",
+              "    //postman.setNextRequest(null);\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": " application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\":\"{{username}}\",\r\n    \"password\":\"{{password}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "paging",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"分页查询成功 200\", ()=>{\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "pm.test(\"每页数据条数符合limit\", ()=>{\r",
+              "    let data = pm.response.json();\r",
+              "    pm.expect(data.users.length).eql(5);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users?limit=5&skip=0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            },
+            {
+              "key": "skip",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "delay3000",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"分页查询成功 200\", ()=>{\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "pm.test(\"每页数据条数符合limit\", ()=>{\r",
+              "    let data = pm.response.json();\r",
+              "    pm.expect(data.users.length).eql(5);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users?limit=5&skip=0&delay=3000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            },
+            {
+              "key": "skip",
+              "value": "0"
+            },
+            {
+              "key": "delay",
+              "value": "3000"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "test404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"资源不存在，返回404\", function () {\r",
+              "    pm.response.to.have.status(404);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"注册接口请求成功，状态码200\", function () {\r",
+              "    pm.response.to.have.status(201);\r",
+              "});\r",
+              "\r",
+              "const jsonData = pm.response.json();\r",
+              "pm.test(\"返回包含新增用户用户名\", function () {\r",
+              "    pm.expect(jsonData.username).eql(\"testdemo99\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"返回存在用户id字段\", function () {\r",
+              "    pm.expect(jsonData).to.have.property(\"id\");\r",
+              "});\r",
+              "\r",
+              "// 拓展知识点提醒：dummyjson注册是模拟，新增的数据不会持久保存\r",
+              "console.log(\"⚠️注意：dummyjson注册仅模拟，数据不会持久化，刷新查询接口看不到这条新增用户\");"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"firstName\": \"test\",\r\n    \"lastName\": \"demo\",\r\n    \"username\": \"testdemo99\",\r\n    \"password\": \"12345678\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "add"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "tokenAuth",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const token = pm.environment.get(\"accessToken\");\r",
+              "const res = pm.response.json();\r",
+              "\r",
+              "if(token){\r",
+              "    pm.test(\"携带合法Token，鉴权成功200\", ()=>{\r",
+              "        pm.response.to.have.status(200);\r",
+              "    });\r",
+              "    pm.test(\"返回登录用户username为emilys\", ()=>{\r",
+              "        pm.expect(res.username).eql(\"emilys\");\r",
+              "    });\r",
+              "    pm.test(\"返回包含用户邮箱\", ()=>{\r",
+              "        pm.expect(res).to.have.property(\"email\");\r",
+              "    });\r",
+              "}else{\r",
+              "    pm.test(\"无有效token访问，返回401\", ()=>{\r",
+              "        pm.response.to.have.status(401);\r",
+              "    });\r",
+              "    pm.test(\"错误信息匹配\", ()=>{\r",
+              "        pm.expect(res.message).eql(\"Invalid/Expired Token!\");\r",
+              "    });\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
